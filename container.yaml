@@ -1,0 +1,12 @@
+# container.yaml - Container Runtime Configuration
+version: "1.0"
+image: "bantha:latest"
+runtime:
+  memory_limit: "16g"    # Default: 16 GB RAM
+  cpu_limit: 8.0          # Default: 8 CPU cores
+  run_as_user: true       # Run with host UID:GID
+  workdir: "auto"         # Mounts and sets current working directory if allowed
+  cap_add:
+    - "NET_ADMIN"         # For container iptables / netfilter
+  security_opts:
+    - "no-new-privileges:true"

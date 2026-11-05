@@ -1,0 +1,27 @@
+# filesystem.yaml - Filesystem Access Rules (Gitignore-style syntax)
+# Leading '!' denotes a blacklist / deny rule with strict precedence.
+# ~/.bantha and all ancestors (~, /home) are hardcoded blacklisted.
+version: "1.0"
+
+mounts:
+  rules:
+    - "!regex:^.*\\.pem$"
+    - "!regex:^.*\\.key$"
+    - "!**/.git/config"
+    - "!**/private-*"
+  home:
+    container_path: "/home/sandbox"
+    mode: "rw"
+  # Shared data access control: configure visibility and permissions (rw, ro, or disabled)
+  shared:
+    hub:
+      enabled: true
+      mode: "rw"
+      subdirs:
+        rules: "rw"
+        mcp: "rw"
+        skills: "rw"
+    agent_state:
+      enabled: true
+      mode: "rw"
+

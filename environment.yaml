@@ -1,0 +1,13 @@
+# environment.yaml - Environment Variable Whitelist / Blacklist
+version: "1.0"
+rules:
+  - "TERM"
+  - "COLORTERM"
+  - "LANG"
+  - "LC_ALL"
+  - "ANTHROPIC_*"
+  - "OPENAI_*"
+  - "HF_TOKEN"
+  - "!AWS_*"
+  - "!*_SECRET*"
+  - "!ANTIGRAVITY_*"
