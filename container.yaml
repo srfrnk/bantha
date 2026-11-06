@@ -1,6 +1,15 @@
 # container.yaml - Container Runtime Configuration
 version: "1.0"
 image: "bantha:latest"
+
+# Optional inference configuration - generic defaults if omitted
+# Users can customize model and provider names passed to the agent if desired
+inference:
+  provider_name: "default"
+  model_name: "default"
+  context_window: 131072
+  max_tokens: 4096
+
 runtime:
   memory_limit: "16g"    # Default: 16 GB RAM
   cpu_limit: 8.0          # Default: 8 CPU cores
