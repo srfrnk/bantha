@@ -1,0 +1,28 @@
+# Exceptions for the agent home dir. The repo top level holds only:
+#
+#   /data/agents/hermes/**
+#   !/data/agents/hermes/.gitignore
+#
+# That form lets git descend here, so these rules (relative to THIS directory)
+# decide this subtree. A tracked directory needs BOTH lines: the dir itself,
+# then its contents — the bare dir alone leaves git unable to walk into it.
+
+# hand-written settings + persona (anchored: top level of this dir only)
+!/*.yaml
+!/SOUL.md
+
+# hand-authored trees
+!memories/
+!memories/**
+!hooks/
+!hooks/**
+!plugins/
+!plugins/**
+
+# skills are NOT handled here at all: author them in the shared hub
+# (data/shared/skills/<category>/<name>/), which sits outside the
+# /data/agents/hermes/** ignore and is tracked with no rules.
+# Everything under skills/ — bundled or not — stays out of git.
+
+# runtime lock files
+*.lock

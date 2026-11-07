@@ -1,0 +1,13 @@
+model:
+  default: default
+  provider: custom
+  base_url: http://172.17.0.1:18080/v1
+  context_length: 131072
+telemetry:
+  shared_metrics:
+    enabled: false
+    send: false
+    offer_version: 2
+onboarding:
+  seen:
+    tool_progress_prompt: true

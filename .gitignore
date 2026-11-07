@@ -1,1 +1,4 @@
 /bantha
+
+/data/agents/hermes/**
+!/data/agents/hermes/.gitignore
