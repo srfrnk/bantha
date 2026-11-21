@@ -7,8 +7,25 @@ image: "bantha:latest"
 inference:
   provider_name: "default"
   model_name: "default"
-  context_window: 131072
-  max_tokens: 4096
+  base_url: "http://172.17.0.1:8080/v1"
+  context_window: 262144
+  max_tokens: 8192
+  api_key: "none"
+
+# Hermes agent policy configuration
+hermes:
+  compression:
+    enabled: true
+    threshold: 0.5
+    target_ratio: 0.2
+    protect_last_n: 20
+  reasoning_effort: "medium"
+  telemetry:
+    enabled: false
+    send: false
+    offer_version: 2
+  model_catalog:
+    enabled: false
 
 runtime:
   memory_limit: "16g"    # Default: 16 GB RAM

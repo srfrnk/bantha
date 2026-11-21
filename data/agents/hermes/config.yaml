@@ -2,7 +2,24 @@ model:
   default: default
   provider: custom
   base_url: http://172.17.0.1:18080/v1
-  context_length: 131072
+  context_length: 262144
+  max_tokens: 8192
+providers:
+  strata:
+    name: Strata
+    base_url: http://172.17.0.1:18080/v1
+    default_model: default
+    context_length: 262144
+    extra_body:
+      max_tokens: 8192
+compression:
+  enabled: true
+  threshold: 0.5
+  target_ratio: 0.2
+  protect_last_n: 20
+agent:
+  reasoning_effort: medium
+  clarify_timeout: 0
 telemetry:
   shared_metrics:
     enabled: false
@@ -11,3 +28,13 @@ telemetry:
 onboarding:
   seen:
     tool_progress_prompt: true
+    busy_input_prompt: true
+approvals:
+  destructive_slash_confirm: false
+skills:
+  trusted_project_dirs:
+    - /mnt/data/code/Cellomics/T_IL-Cellomics-13
+_config_version: 51
+
+model_catalog:
+  enabled: false

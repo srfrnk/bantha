@@ -2,12 +2,14 @@
 version: "1.0"
 mode: "hermetic"
 default_policy: "DROP"
+bridge_ip: "172.17.0.1"
 
 # Services reverse proxy with endpoint access controls and connection dropping
 services:
   - name: "strata"
     listen_port: 8080
-    upstream: "http://172.17.0.1:8080"
+    upstream: "http://127.0.0.1:8080"
+    alt_upstream: "http://172.17.0.1:8080"
     allowed_endpoints:
       - "/v1/*"
       - "/health"
@@ -20,6 +22,7 @@ services:
 
 dns:
   enabled: true
+  gate_port: 5300
   upstream_servers:
     - "1.1.1.1"
     - "8.8.8.8"
