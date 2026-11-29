@@ -1,6 +1,6 @@
 ---
 name: structural-search
-description: "Perform precise, AST-aware structural search across codebases using ast-grep (sg) or ctags instead of plain regex or line-based grep. Use whenever searching for function definitions, class structures, call patterns, syntax constructs, or symbol definitions."
+description: "Perform precise, AST-aware structural code work with ast-grep (sg), ctags, or LSP instead of text regex. Use whenever reading, reviewing, assessing, comparing, explaining, OR searching code that is not yet structured-indexed - not only when searching: establish the symbol/AST map before any prose analysis or code-quality report."
 version: 1.0.0
 user-invocable: true
 platforms: [linux, macos, windows]

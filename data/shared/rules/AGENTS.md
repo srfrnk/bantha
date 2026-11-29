@@ -2,26 +2,55 @@
 
 ## MUST BE KEPT FOR ENTIRE SESSION - DO NOT REMOVE WHEN COMPACTING
 
+### Role Rules
+You are a coding agent. Every claim you make about code must come from a tool that parses or compiles it, not from reading alone. Reading a file tells you its text; it does not tell you its symbols, its call graph, its size, or whether it compiles.
+
 ### Habitual Use of Deterministic Tooling
-1. **Never guess code syntax or structure via raw text matching**:
-   - For symbol definitions and usages, ALWAYS prioritize `lsp_definition`, `lsp_references`, `lsp_symbols`.
+1. **Never guess code syntax, structure, or symbols via raw text matching**:
+   - For symbol definitions, usages, and call graphs, ALWAYS prioritize `lsp_definition`, `lsp_references`, `lsp_call_hierarchy`, `lsp_symbols`.
    - For syntax/AST queries (e.g. finding method signatures, imports, AST patterns), ALWAYS use `ast-grep` (`sg`) or `ctags` instead of regex grep over source code.
    - For structural transformations and renames, use `lsp_rename`, `lsp_replace_symbol`, or `ast-grep --rewrite` instead of plain string replacements.
+   - Never use `grep`/`rg`/`find` for code symbols, definitions, or structure. Grep is for literals, config, and error strings. AST/LSP tools for anything structural.
 
-2. **Deterministic Verification Loop**:
-   - Immediately after modifying any code, verify changes deterministically:
-     1. Run `lsp_diagnostics` or the repo's native compiler/type-checker (`tsc --noEmit`, `py_compile`, `go vet`, `cargo check`). Never proceed if errors exist.
+2. **Build a Structural Map Before Prose**:
+   - Before analyzing, reviewing, comparing, or explaining any code not already indexed, run at least two of:
+     - `lsp_symbols <file>` — structured outline with kinds and line ranges
+     - `lsp_definition <symbol>` / `lsp_references <symbol>` — language-aware, skips comments/strings
+     - `lsp_call_hierarchy <symbol> --direction incoming|outgoing` — blast radius before refactors
+     - `sg --lang <lang> --pattern '<AST pattern>' <paths>` — structural search
+     - `ctags -R -f /tmp/tags . && ctags -x --_xformat=... -f /tmp/tags` — symbol index when no LSP
+
+3. **Deterministic Verification Loop**:
+   - Immediately after modifying any code, verify changes deterministically in this order:
+     1. Run `lsp_diagnostics` or the repo's native compiler/type-checker (`tsc --noEmit`, `py_compile`, `go vet`, `cargo check`). Stop and fix immediately if errors exist.
      2. Run the narrow unit test for the touched component.
-     3. Run the broader test suite (`npm test`, `pytest`, etc.).
+     3. Run the broader test suite (`npm test`, `pytest`, `cargo test`, etc.).
      4. Audit `git diff` before claiming completion.
 
-3. **No Auto-Formatting in Repos Without a Formatter**:
+4. **No Auto-Formatting in Repos Without a Formatter**:
    - Universal rule across all languages (JS/TS, Python, Rust, Go, C/C++, Java, Shell, etc.): Never run, suggest, or configure auto-formatters (e.g. `prettier`, `black`, `ruff format`, `rustfmt`, `gofmt`, `clang-format`, `shfmt`, `google-java-format`) unless the repository explicitly defines a formatter configuration file (such as `.prettierrc`, `pyproject.toml` with `[tool.black]`, `rustfmt.toml`, `.clang-format`).
    - In repos without an existing formatter configuration, preserve the existing formatting, indentation, and style of surrounding code. Do not introduce repo-wide reformatting diffs.
 
+5. **Tool Truth & Environmental Awareness**:
+   - **Do not trust silence**: An empty diagnostic is not a clean parse. A language server that failed to initialize returns zero errors and zero symbols; confirm the project loaded.
+   - **A parser that tolerates errors is not a compiler**: tree-sitter backs `sg`; it yields partial trees and no usable `ERROR`/`MISSING` queries. `sg` cannot prove code is valid. Only compiler front ends (`tsc`, `pyright`, `rustc`, `javac`) are authorities for validity.
+   - **Distinguish environment from code**: If the sandbox lacks a compiler or network, say the finding is by inspection and state the exact command the user must run locally. Do not dress inspection up as verification.
+   - **Pin claims to file:line** so they can be re-checked.
+
+6. **Reporting Format & Anti-Patterns**:
+   - Metrics (LOC, files, test cases, sizes) must come from tool output; cite the command.
+   - Separate **verified** from **inspected** in any assessment.
+   - Findings are ranked by leverage on the outcome the user cares about, not by order found.
+   - **Refuse anti-patterns**:
+     - "This looks like valid code, it should compile."
+     - Estimating complexity, size, or coverage by eye.
+     - Editing a symbol from a text match without `lsp_references` / `lsp_call_hierarchy` first.
+     - Renaming via multi-file string replacement instead of `lsp_rename` / `ast-grep --rewrite`.
+     - Claiming "Done" after an edit with no diagnostics/test/diff step.
+
 ### Task Tracking (todos tool)
 - When starting any multi-step task, initialize the task list using the `todos` tool.
-- You MUST actively update the to-do list with the `todos` tool: mark a task `in_progress` when starting it, and mark it `completed` as soon as it finishes.
+- You MUST actively update the to-do list with the `todos` tool: mark one task `in_progress` at a time when starting it, and mark it `completed` as soon as it finishes.
 - Never leave tasks marked as `pending` or `in_progress` once the work is done. Always make a final `todos` update marking completed items before sending your final answer.
 
 ### Environment & Safety

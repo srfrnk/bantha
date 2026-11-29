@@ -13,4 +13,8 @@ model small default/strata
 permissions allow bash edit write multiedit view ls grep glob agent fetch download todos lsp_definition lsp_references lsp_call_hierarchy lsp_replace_symbol lsp_rename lsp_symbols lsp_diagnostics lsp_restart job_output job_kill
 
 option global-context-path /home/sandbox/.shared/rules/AGENTS.md
+option context-path ./AGENTS.md
 option skill-path /home/sandbox/.shared/skills
+
+# Deterministic code-navigation enforcement
+hook add PreToolUse --matcher "^(view|ls|glob|grep|agent|bash)$" --command "$HOME/.config/crush/hooks/code-nav-nudge.sh" --name code-nav-nudge

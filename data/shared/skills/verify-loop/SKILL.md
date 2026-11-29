@@ -1,6 +1,6 @@
 ---
 name: verify-loop
-description: "A deterministic feedback loop for validating code modifications: diagnostics -> narrow tests -> broad tests -> git diff audit. Use after every code modification before claiming completion or committing."
+description: "A deterministic feedback loop for validating code: diagnostics -> narrow tests -> broad tests -> git diff audit. Use after every code modification before claiming completion or committing, AND whenever you are about to claim code compiles, passes tests, or matches its spec - including reviewing code you did not write. Never report 'no errors' without running it."
 version: 1.0.0
 user-invocable: true
 platforms: [linux, macos, windows]
