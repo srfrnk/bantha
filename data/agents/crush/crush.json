@@ -1,0 +1,330 @@
+{
+  "$schema": "https://charm.land/crush.json",
+  "lsp": {
+    "c": {
+      "command": "clangd",
+      "filetypes": [
+        "c",
+        "h"
+      ],
+      "root_markers": [
+        "compile_commands.json",
+        "compile_flags.txt",
+        ".clangd",
+        "Makefile",
+        ".git",
+        ".lsp-root"
+      ]
+    },
+    "cpp": {
+      "command": "clangd",
+      "filetypes": [
+        "cpp",
+        "cc",
+        "cxx",
+        "hpp",
+        "hh",
+        "hxx"
+      ],
+      "root_markers": [
+        "compile_commands.json",
+        "compile_flags.txt",
+        ".clangd",
+        "CMakeLists.txt",
+        "Makefile",
+        ".git",
+        ".lsp-root"
+      ]
+    },
+    "rust": {
+      "command": "/tmp/lsp-proxy",
+      "filetypes": [
+        "rust",
+        "rs"
+      ],
+      "root_markers": [
+        "Cargo.toml",
+        "rust-project.json",
+        ".git",
+        ".lsp-root"
+      ],
+      "args": [
+        "rust-analyzer"
+      ]
+    },
+    "go": {
+      "command": "gopls",
+      "filetypes": [
+        "go",
+        "gomod"
+      ],
+      "root_markers": [
+        "go.mod",
+        "go.work",
+        ".git",
+        ".lsp-root"
+      ]
+    },
+    "java_language_server": {
+      "command": "/tmp/lsp-proxy",
+      "filetypes": [
+        "java"
+      ],
+      "root_markers": [
+        "pom.xml",
+        "build.gradle",
+        "Main.java",
+        ".git",
+        ".lsp-root"
+      ],
+      "args": [
+        "jdtls",
+        "-data",
+        "/tmp/jdtls-data"
+      ]
+    },
+    "pyright": {
+      "command": "pyright-langserver",
+      "filetypes": [
+        "python",
+        "py",
+        "pyi"
+      ],
+      "root_markers": [
+        "pyproject.toml",
+        "pyrightconfig.json",
+        "setup.py",
+        "requirements.txt",
+        ".git",
+        ".lsp-root"
+      ],
+      "args": [
+        "--stdio"
+      ]
+    },
+    "javascript": {
+      "command": "/tmp/lsp-proxy",
+      "filetypes": [
+        "javascript",
+        "javascriptreact",
+        "js",
+        "jsx",
+        "mjs",
+        "cjs"
+      ],
+      "root_markers": [
+        "jsconfig.json",
+        "package.json",
+        ".git",
+        ".lsp-root"
+      ],
+      "args": [
+        "typescript-language-server",
+        "--stdio"
+      ],
+      "init_options": {
+        "tsserver": {
+          "path": "/usr/local/lib/node_modules/typescript/lib/tsserver.js"
+        }
+      }
+    },
+    "typescript": {
+      "command": "/tmp/lsp-proxy",
+      "filetypes": [
+        "typescript",
+        "typescriptreact",
+        "ts",
+        "tsx",
+        "mts",
+        "cts"
+      ],
+      "root_markers": [
+        "tsconfig.json",
+        "package.json",
+        ".git",
+        ".lsp-root"
+      ],
+      "args": [
+        "typescript-language-server",
+        "--stdio"
+      ],
+      "init_options": {
+        "tsserver": {
+          "path": "/usr/local/lib/node_modules/typescript/lib/tsserver.js"
+        }
+      }
+    },
+    "bash": {
+      "command": "bash-language-server",
+      "filetypes": [
+        "bash",
+        "sh",
+        "bashrc"
+      ],
+      "root_markers": [
+        ".git",
+        ".lsp-root"
+      ],
+      "args": [
+        "start"
+      ]
+    },
+    "dockerfile": {
+      "command": "docker-langserver",
+      "filetypes": [
+        "dockerfile",
+        "Dockerfile"
+      ],
+      "root_markers": [
+        "Dockerfile",
+        "Containerfile",
+        ".git",
+        ".lsp-root"
+      ],
+      "args": [
+        "--stdio"
+      ]
+    },
+    "marksman": {
+      "command": "marksman",
+      "filetypes": [
+        "markdown",
+        "markdown.mdx",
+        "md",
+        "mdx"
+      ],
+      "root_markers": [
+        ".marksman.toml",
+        ".git",
+        ".lsp-root"
+      ],
+      "args": [
+        "server"
+      ]
+    },
+    "xml": {
+      "command": "lemminx",
+      "filetypes": [
+        "xml",
+        "xsd",
+        "xsl",
+        "xslt",
+        "svg"
+      ],
+      "root_markers": [
+        ".git",
+        ".lsp-root"
+      ]
+    },
+    "json": {
+      "command": "vscode-json-language-server",
+      "filetypes": [
+        "json",
+        "jsonc"
+      ],
+      "root_markers": [
+        ".git",
+        ".lsp-root"
+      ],
+      "args": [
+        "--stdio"
+      ]
+    },
+    "yaml": {
+      "command": "yaml-language-server",
+      "filetypes": [
+        "yaml",
+        "yml"
+      ],
+      "root_markers": [
+        ".git",
+        ".lsp-root"
+      ],
+      "args": [
+        "--stdio"
+      ]
+    },
+    "toml": {
+      "command": "/tmp/lsp-proxy",
+      "filetypes": [
+        "toml"
+      ],
+      "root_markers": [
+        "pyproject.toml",
+        "taplo.toml",
+        ".taplo.toml",
+        ".git",
+        ".lsp-root"
+      ],
+      "args": [
+        "taplo",
+        "lsp",
+        "stdio"
+      ],
+      "init_options": {
+        "schema": {
+          "enabled": false,
+          "catalogs": []
+        }
+      }
+    },
+    "sql": {
+      "command": "sqls",
+      "filetypes": [
+        "sql",
+        "mysql"
+      ],
+      "root_markers": [
+        "config.yml",
+        ".git",
+        ".lsp-root"
+      ]
+    },
+    "tinymist": {
+      "command": "tinymist",
+      "filetypes": [
+        "typst",
+        "typ"
+      ],
+      "root_markers": [
+        ".git",
+        ".lsp-root"
+      ]
+    },
+    "texlab": {
+      "command": "texlab",
+      "filetypes": [
+        "tex",
+        "plaintex",
+        "bib",
+        "latex"
+      ],
+      "root_markers": [
+        ".git",
+        ".latexmkrc",
+        "latexmkrc",
+        ".texlabroot",
+        "texlabroot",
+        "Tectonic.toml",
+        ".lsp-root"
+      ]
+    },
+    "vespa_ls": {
+      "command": "true",
+      "filetypes": [
+        "sd",
+        "profile",
+        "yql"
+      ]
+    }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(bash|edit|multiedit|write)$",
+        "command": "/tmp/crush-deterministic-hook.py",
+        "timeout": 15
+      }
+    ]
+  }
+}

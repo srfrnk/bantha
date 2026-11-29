@@ -1,0 +1,16 @@
+provider add default --type openai-compat \
+  --base-url "http://172.17.0.1:18080/v1" \
+  --api-key "none"
+
+model add default/strata \
+  --name "strata" \
+  --context-window 262144 \
+  --default-max-tokens 32768
+
+model large default/strata
+model small default/strata
+
+permissions allow bash edit write multiedit view ls grep glob agent fetch download todos lsp_definition lsp_references lsp_call_hierarchy lsp_replace_symbol lsp_rename lsp_symbols lsp_diagnostics lsp_restart job_output job_kill
+
+option global-context-path /home/sandbox/.shared/rules/AGENTS.md
+option skill-path /home/sandbox/.shared/skills

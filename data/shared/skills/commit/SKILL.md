@@ -2,11 +2,10 @@
 name: commit
 description: "A rigorous workflow for staging changes, validating locally, proposing a high-quality commit message for user approval, and committing/pushing. Use whenever asked to 'commit', 'create a PR', or via '/commit' or '/commit-verified'."
 version: 1.0.0
+user-invocable: true
 platforms: [linux, macos, windows]
-metadata:
-  hermes:
-    tags: [git, commit, pull-request, verification, ci]
-    category: software-development
+tags: [git, commit, pull-request, verification, ci]
+category: software-development
 ---
 
 # Verified Commit Workflow

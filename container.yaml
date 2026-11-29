@@ -2,15 +2,44 @@
 version: "1.0"
 image: "bantha:latest"
 
-# Optional inference configuration - generic defaults if omitted
-# Users can customize model and provider names passed to the agent if desired
 inference:
-  provider_name: "default"
-  model_name: "default"
-  base_url: "http://172.17.0.1:8080/v1"
-  context_window: 262144
-  max_tokens: 8192
-  api_key: "none"
+  # active: "ollama-qwen"
+  active: "strata"
+  providers:
+    strata:
+      port: 8080
+      health_path: "/health"
+      context_window: 262144
+      max_tokens: 32768
+      api_key: "none"
+      expects_loaded: true
+      start_argv: ["strata", "start"]
+      load_argv: ["strata", "start"]
+      load_timeout_s: 900
+    ollama-qwen:
+      port: 11434
+      health_path:
+        - "/api/tags"
+        - "/api/models"
+      context_window: 184320
+      max_tokens: 32768
+      reasoning_effort: "low"
+      api_key: "none"
+      model_list: true
+      base_model: "qwen3.8:27b-q4_K_M"
+      create_parameters:
+        {
+          num_predict: 32768,
+          temperature: 1.0,
+          top_p: 0.95,
+          top_k: 20,
+          presence_penalty: 0.1,
+          min_p: 0,
+          repeat_penalty: 1.0,
+        }
+      load_argv: ["ollama", "create", "{model}", "-f", "{modelfile}"]
+      load_timeout_s: 600
+      warmup: { path: "/api/generate", timeout_s: 1800 }
 
 # Hermes agent policy configuration
 hermes:
@@ -28,11 +57,11 @@ hermes:
     enabled: false
 
 runtime:
-  memory_limit: "16g"    # Default: 16 GB RAM
-  cpu_limit: 8.0          # Default: 8 CPU cores
-  run_as_user: true       # Run with host UID:GID
-  workdir: "auto"         # Mounts and sets current working directory if allowed
+  memory_limit: "16g" # Default: 16 GB RAM
+  cpu_limit: 8.0 # Default: 8 CPU cores
+  run_as_user: true # Run with host UID:GID
+  workdir: "auto" # Mounts and sets current working directory if allowed
   cap_add:
-    - "NET_ADMIN"         # For container iptables / netfilter
+    - "NET_ADMIN" # For container iptables / netfilter
   security_opts:
     - "no-new-privileges:true"

@@ -5,21 +5,28 @@ default_policy: "DROP"
 bridge_ip: "172.17.0.1"
 
 # Services reverse proxy with endpoint access controls and connection dropping
+# The active inference provider from container.yaml is automatically proxied
+# through the unified gateway port 18080.
 services:
-  - name: "strata"
-    listen_port: 8080
-    upstream: "http://127.0.0.1:8080"
-    alt_upstream: "http://172.17.0.1:8080"
+  - name: "inference"
+    listen_port: 18080
     allowed_endpoints:
       - "/v1/*"
       - "/health"
+      - "/api/tags"
+      - "/api/models"
+      - "/api/chat"
+      - "/api/generate"
     blocked_endpoints:
       - "/web/*"
       - "/metrics"
       - "/config"
       - "/mcp"
-    block_action: "drop" # 'drop' (silent socket hangup) or 'reject' (403 error)
-
+      - "/api/pull"
+      - "/api/delete"
+      - "/api/export"
+      - "/api/load"
+    block_action: "reject"
 dns:
   enabled: true
   gate_port: 5300
@@ -28,10 +35,36 @@ dns:
     - "8.8.8.8"
   block_plain_udp_dns: true
   rules:
+    # Package & model registries
     - "*.huggingface.co"
     - "registry.npmjs.org"
     - "pypi.org"
     - "files.pythonhosted.org"
+
+    # Hermes / Nous Research & GitHub (includes github.com/Niko1221/Strata)
+    - "nousresearch.com"
+    - "*.nousresearch.com"
+    - "github.com"
+    - "api.github.com"
+    - "raw.githubusercontent.com"
+
+    # Strata website
+    - "stratallm.org"
+    - "*.stratallm.org"
+
+    # Docker Hub
+    - "hub.docker.com"
+    - "registry-1.docker.io"
+    - "auth.docker.io"
+    - "production.cloudflare.docker.com"
+
+    # Search
+    - "www.google.com"
+    - "google.com"
+    - "duckduckgo.com"
+    - "html.duckduckgo.com"
+
+    # Exclusions
     - "!regex:^.*telemetry.*$"
 
 sntp:
@@ -48,6 +81,24 @@ egress:
       port: 443
       domains:
         - "*.huggingface.co"
+        - "registry.npmjs.org"
+        - "pypi.org"
+        - "files.pythonhosted.org"
+        - "nousresearch.com"
+        - "*.nousresearch.com"
+        - "github.com"
+        - "api.github.com"
+        - "raw.githubusercontent.com"
+        - "stratallm.org"
+        - "*.stratallm.org"
+        - "hub.docker.com"
+        - "registry-1.docker.io"
+        - "auth.docker.io"
+        - "production.cloudflare.docker.com"
+        - "www.google.com"
+        - "google.com"
+        - "duckduckgo.com"
+        - "html.duckduckgo.com"
     - "!proto:tcp ports:[22, 23, 25, 3389]"
     - "!ips:['10.0.0.0/8', '192.168.0.0/16']"
 
