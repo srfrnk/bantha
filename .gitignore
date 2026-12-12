@@ -2,3 +2,4 @@
 
 /data/agents/hermes/**
 !/data/agents/hermes/.gitignore
+gh_token

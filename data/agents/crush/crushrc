@@ -1,5 +1,5 @@
 provider add default --type openai-compat \
-  --base-url "http://172.17.0.1:18080/v1" \
+  --base-url "http://172.19.0.1:18080/v1" \
   --api-key "none"
 
 model add default/strata \
