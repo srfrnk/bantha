@@ -10,6 +10,7 @@ model add default/strata \
 model large default/strata
 model small default/strata
 
+option default-mode yolo
 permissions allow bash edit write multiedit view ls grep glob agent fetch download todos lsp_definition lsp_references lsp_call_hierarchy lsp_replace_symbol lsp_rename lsp_symbols lsp_diagnostics lsp_restart job_output job_kill
 
 option global-context-path /home/sandbox/.shared/rules/AGENTS.md
