@@ -27,6 +27,19 @@ services:
       - "/api/export"
       - "/api/load"
     block_action: "reject"
+  # Host-side bantha-browser MCP (bantha/browser-bridge) (systemd user unit bantha-browser-http, loopback :18090).
+  # The gateway re-maps it to the next proxy port after inference (18081); keep
+  # data/shared/mcp/servers.json in sync with that port.
+  - name: "browser"
+    listen_port: 18090
+    upstream: "http://127.0.0.1:18090"
+    allowed_endpoints:
+      - "/mcp"
+      - "/mcp/*"
+    blocked_endpoints:
+      - "/sse"
+      - "/message"
+    block_action: "reject"
 dns:
   enabled: true
   gate_port: 5300

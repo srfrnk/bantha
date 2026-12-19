@@ -5,7 +5,8 @@ provider add default --type openai-compat \
 model add default/strata \
   --name "strata" \
   --context-window 262144 \
-  --default-max-tokens 32768
+  --default-max-tokens 32768 \
+  --supports-images true
 
 model large default/strata
 model small default/strata
@@ -19,3 +20,4 @@ permissions allow bash edit write multiedit view ls grep glob agent fetch downlo
 option global-context-path /home/sandbox/.shared/rules/AGENTS.md
 option context-path ./AGENTS.md
 option skill-path /home/sandbox/.shared/skills
+mcp add bantha-browser --type http --url http://172.19.0.1:18081/mcp
