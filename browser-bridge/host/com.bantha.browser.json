@@ -1,0 +1,7 @@
+{
+  "name": "com.bantha.browser",
+  "description": "Bantha Browser Native Messaging Host",
+  "path": "/home/shahar/.bantha/browser-bridge/host/host.js",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://jfcmddpehmdkdmpojnmfedeabcanfdjh/"]
+}
