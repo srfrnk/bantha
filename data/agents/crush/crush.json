@@ -324,6 +324,11 @@
         "matcher": "^(bash|edit|multiedit|write)$",
         "command": "/tmp/crush-deterministic-hook.py",
         "timeout": 15
+      },
+      {
+        "matcher": "^todos$",
+        "command": "/usr/local/bin/crush-todos-guard.py",
+        "timeout": 5
       }
     ]
   }

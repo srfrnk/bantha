@@ -12,12 +12,10 @@ model large default/strata
 model small default/strata
 
 option default-mode yolo
-option global-context-path /tmp/crush-session-rule.md
-option skill-path /tmp/crush-skills
-mcp add crush-session --type stdio --command python3 --args /tmp/crush-session-mcp.py
 permissions allow bash edit write multiedit view ls grep glob agent fetch download todos lsp_definition lsp_references lsp_call_hierarchy lsp_replace_symbol lsp_rename lsp_symbols lsp_diagnostics lsp_restart job_output job_kill
 
 option global-context-path /home/sandbox/.shared/rules/AGENTS.md
 option context-path ./AGENTS.md
 option skill-path /home/sandbox/.shared/skills
 mcp add bantha-browser --type http --url http://172.19.0.1:18081/mcp
+mcp add crush-session --type stdio --command python3 --args /home/sandbox/.shared/mcp/crush-session-mcp.py
