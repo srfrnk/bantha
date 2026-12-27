@@ -77,6 +77,17 @@ def resolve_session(conn: sqlite3.Connection, session_id: str | None):
     return row
 
 
+def count_tool_messages(conn: sqlite3.Connection, session_id: str) -> int:
+    try:
+        row = conn.execute(
+            "SELECT COUNT(*) FROM messages WHERE session_id = ? AND role = 'tool'",
+            (session_id,),
+        ).fetchone()
+        return int(row[0]) if row else 0
+    except sqlite3.Error:
+        return 0
+
+
 def handle_get_session_title(args: dict) -> dict:
     db_path = find_crush_db()
     if not db_path.is_file():
@@ -91,6 +102,7 @@ def handle_get_session_title(args: dict) -> dict:
             "session_id": sid,
             "title": title,
             "is_untitled": title.strip().lower() in UNTITLED_TITLES,
+            "tool_count": count_tool_messages(conn, sid),
         }
     finally:
         conn.close()

@@ -1,0 +1,22 @@
+{
+  "PostToolUse": [
+    {
+      "command": "python3 /home/sandbox/.shared/hooks/crush-title-hook.py",
+      "timeout": 5
+    },
+    {
+      "command": "python3 /home/sandbox/.shared/hooks/crush-timer-hook.py",
+      "timeout": 5
+    },
+    {
+      "command": "python3 /home/sandbox/.shared/hooks/crush-todo-nudge-hook.py",
+      "timeout": 5
+    }
+  ],
+  "SessionEnd": [
+    {
+      "command": "python3 /home/sandbox/.shared/hooks/crush-todo-nudge-hook.py --cleanup",
+      "timeout": 5
+    }
+  ]
+}

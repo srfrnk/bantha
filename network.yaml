@@ -54,6 +54,40 @@ dns:
     - "pypi.org"
     - "files.pythonhosted.org"
 
+    # JavaScript/TypeScript
+    - "registry.yarnpkg.com"
+    - "registry.npmjs.com"
+
+    # Java/Kotlin (Maven, Gradle)
+    - "repo.maven.apache.org"
+    - "repo1.maven.org"
+    - "plugins.gradle.org"
+    - "plugins-artifacts.gradle.org"
+    - "services.gradle.org"
+    - "downloads.gradle.org"
+
+    # Go
+    - "proxy.golang.org"
+    - "sum.golang.org"
+    - "go.dev"
+    - "dl.google.com"
+    - "storage.googleapis.com"
+
+    # Rust
+    - "index.crates.io"
+    - "static.crates.io"
+    - "static.rust-lang.org"
+    - "sh.rustup.rs"
+
+    # Lean
+    - "lean-lang.org"
+    - "release.lean-lang.org"
+    - "reservoir.lean-lang.org"
+
+    # Typst / LaTeX
+    - "packages.typst.org"
+    - "mirrors.ctan.org"
+
     # Hermes / Nous Research & GitHub (includes github.com/Niko1221/Strata)
     - "nousresearch.com"
     - "*.nousresearch.com"
@@ -99,6 +133,28 @@ egress:
         - "registry.npmjs.org"
         - "pypi.org"
         - "files.pythonhosted.org"
+        - "registry.yarnpkg.com"
+        - "registry.npmjs.com"
+        - "repo.maven.apache.org"
+        - "repo1.maven.org"
+        - "plugins.gradle.org"
+        - "plugins-artifacts.gradle.org"
+        - "services.gradle.org"
+        - "downloads.gradle.org"
+        - "proxy.golang.org"
+        - "sum.golang.org"
+        - "go.dev"
+        - "dl.google.com"
+        - "storage.googleapis.com"
+        - "index.crates.io"
+        - "static.crates.io"
+        - "static.rust-lang.org"
+        - "sh.rustup.rs"
+        - "lean-lang.org"
+        - "release.lean-lang.org"
+        - "reservoir.lean-lang.org"
+        - "packages.typst.org"
+        - "mirrors.ctan.org"
         - "nousresearch.com"
         - "*.nousresearch.com"
         - "github.com"
