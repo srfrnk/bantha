@@ -19,7 +19,42 @@ Its goal is **not** to start as a static "perfect" prompt, but to **measure its 
 
 ---
 
-## 2. Suite Structure & `wow-*` Naming Convention
+## 2. Founding Goals & Constitutional Design Principles (Long-Term North Star)
+
+> **Why this section exists (Anti-Divergence Memory):** Future human edits and autonomous `wow-evo-*` self-improvements must preserve these nine founding principles discovered during design and live Bantha field testing. Evolve tactics and tighten baselines, **never** erode these invariants:
+
+1. **Always Trigger, Fast-Exit Cheaply (Never Miss Complexity):**
+   Auto-trigger `way-of-work` by default on *any* potentially non-trivial goal across *any* domain. Paying ~450 tokens to take Gate 0's 10-second fast-exit on a simple task is strictly better than missing orchestration because an agent underestimated complexity.
+2. **Domain-Agnostic Ways of Work (Not a Rigid Linear Coding Checklist):**
+   Treat software, research, quantitative analysis, writing, strategy, design, and operations with equal deterministic rigor—adapting team shape and verification rubrics to the goal rather than following a fixed linear procedure.
+3. **Start Slow & Small, Fail Fast, Brutal Micro-Scoping (Rolling Horizon):**
+   - **Never big-bang plan upfront (`W0S = 1`):** Always open with one tiny `60–90s` (`4–6` turn) recon/analysis wave to establish ground truth, then expand the DAG on a **rolling horizon** as facts are proven.
+   - **Brutal micro-scoping (`MSS >= 80%`):** Keep every node to **1–3 minutes (`<=12` turns / `<=180s`)** targeting **1 narrow question or 1 file/symbol cluster**—if a stage title joins two components with `"and"`, split it.
+   - **Short check-in timers & rapid pivots (`FFV <= 120s`):** Use `60–90s` (recon/plan/qa) and `120–180s` (exec) timers (with optional `15–30s` delegated progress checks). Extend `+60–90s` *only* on verified forward progress; otherwise pivot or split immediately instead of burning 10 minutes.
+4. **Manager Role = End-to-End Owner, Ruthless Delegator & User Comms Owner:**
+   - The Manager owns end-to-end outcome success across four objectives (**Correctness, Quality, Effectiveness, Delivery Time**), owns all user communication, and owns team learning—never touching project files, running `bash`/`git diff` probes, or manually synthesizing multi-agent findings.
+   - Keep user-facing `todos` meaningful and task-specific (no internal DAG IDs like `W2A-3` or vague phase labels), with human durations (`2m37s`), front-loaded `[est ~...]` on active/pending items, and a final `Completion [Est | Rem]` tracker. After `agent_dispatch`, emit `waiting_phrase` and **end the turn immediately**.
+5. **Progressive Disclosure & Multi-Model / KV-Cache Harmony:**
+   - Support Crush across local quantized/MoE models (e.g., Strata on a single 24 GB GPU) and frontier cloud models via tiny single-phase playbooks (`<=45L`) and standalone `wow-<squad>-*` persona cards (`<=30L`) loaded *only* by the agent that needs them.
+   - Align wave concurrency (`K=4` read-only / `K=2` heavy build-or-test in 16 GB containers) with Strata's `parallel` KV slots so concurrent subagents reuse hot/parked KV caches instead of thrashing VRAM or OOM-killing the container.
+6. **Out-of-Band Peer Context Bus (`/tmp/wow-<sid8>-<goal>/`) & Scrum Standup Syncs:**
+   - Keep Manager chat context near **$O(1)$ per wave** (`<=6`-line receipts only).
+   - Subagents exchange rich technical findings peer-to-peer via `/tmp` packets (`<=80L`; heavy stdout in `raw/*.log`). At `>=2`-agent fan-in points, `wow-exec-scrum-master` runs a Scrum standup (`sync/*-scrum.md <=60L`) to catch incompatible parallel assumptions early and collapse $N \times M$ downstream reads into `1`.
+7. **Deterministic Code (`wow` MCP) vs. Qualitative LLM Judgment:**
+   - **Never ask an LLM in prose to do what Python does deterministically:** all wall-clock timing, `todos` string formatting, DAG cycle/write-scope validation, wave ordering, canonical dispatch prompt/path rendering, partial-wave wakeup tracking, 9-metric calculation, counterfactual min-wave replay, damped `0.7/0.3` baseline smoothing, and 24-file line-cap checks live in `data/shared/mcp/wow-mcp.py`.
+   - Markdown playbooks and personas hold **only qualitative judgment** (triage, architecture, decomposition boundaries, domain execution, semantic conflict detection, red-teaming, root-cause/pivot reasoning, and authoring sharper rules).
+8. **Autonomous Unblocking, Zero Dropped `PARTIAL`s, Drain-Before-Ask & Auto-Resume:**
+   - Separate inward root-cause surgery (`wow-fix-blocker-solver`) from outward lateral reframing (`wow-fix-pivot-strategist`).
+   - Every `PARTIAL` remainder must receive an explicit disposition (narrow follow-up node, recovery, or explicit external gap—never silently dropped).
+   - Drain all independent runnable DAG branches *before* interrupting the user, auto-decide reversible defaults, ask hard user gates once concisely, and **auto-resume** all remaining waves to a single consolidated report.
+9. **Recursive Cross-Session Self-Improvement Without Bloat or Shared-State Races:**
+   - Every persona acts as a sensor (`SKILL_FEEDBACK`), and mid-run user nudges/questions are treated as **P0 `USER_SIGNALS`** so the user never has to correct the same behavior twice.
+   - `wow-evo-auditor` critiques counterfactual parallelism, estimation quality, shift-left root causes, structure-over-prose opportunities, subtraction of non-value ceremony (*via negativa*), redundant parallel discovery, and `<0.5x` positive outliers—rolling back prior mutations that degraded metrics.
+   - Enforce hard line caps (`50 / 45 / 30 / 40L`: compress or prune to add, never endlessly append), keep `way-of-work` domain-pure (route domain craft to sibling skills), and write to the host-shared skill folder **strictly once at session closeout** while keeping all mid-run state isolated in container-private `/tmp`.
+
+---
+
+## 3. Suite Structure & `wow-*` Naming Convention
 
 Only [`SKILL.md`](./SKILL.md) registers in Crush's top-level skill catalog (1 system-prompt entry). Every sub-skill lives inside `playbooks/`, `personas/`, or `calibration/` and uses a **`wow-` prefix + lifecycle phase (`01..06`) or squad tag (`plan`, `exec`, `qa`, `fix`, `evo`)** so files are immediately recognizable in file trees, editor tabs, `git diff`, and fuzzy search:
 
@@ -30,10 +65,10 @@ data/shared/skills/way-of-work/                  # Mounted rw in Crush at /home/
 ├── playbooks/                                   # <=45L each: Manager phase sub-skills (loaded lazily via `view`)
 │   ├── wow-01-discover-and-plan.md              # Phase 01: Tier 1-3 right-sizing, discovery scouts, solution planning
 │   ├── wow-02-build-dag.md                      # Phase 02: /tmp bus init, E2E forecast, parallel DAG & disjoint-write proof
-│   ├── wow-03-dispatch-wave.md                  # Phase 03: Batched Crush `agent` waves, `todos` sync, timers, wire formats
+│   ├── wow-03-dispatch-wave.md                  # Phase 03: Batched `agent_dispatch` waves, `wow` MCP sync, timers, receipts
 │   ├── wow-04-verify-and-integrate.md           # Phase 04: `scrum-master` standup, `integrator` fan-in, 5-domain matrix
 │   ├── wow-05-unblock-and-resume.md             # Phase 05: Contention vs stall circuit breakers, Solver/Pivot, auto-resume
-│   └── wow-06-critique-and-learn.md             # Phase 06: 6 wave control metrics, E2E review, recursive skill mutation
+│   └── wow-06-critique-and-learn.md             # Phase 06: 9 control metrics, E2E retro, recursive skill mutation
 ├── personas/                                    # <=30L each: Subagent role cards (`view`ed ONLY by the assigned subagent)
 │   ├── wow-plan-context-scout.md                # [Plan Squad] Fast local structural inventory & blast-radius mapper
 │   ├── wow-plan-deep-researcher.md              # [Plan Squad] Open-question investigator & throwaway capability prober
@@ -54,9 +89,15 @@ data/shared/skills/way-of-work/                  # Mounted rw in Crush at /home/
     └── wow-run-history.jsonl                    # Append-only 1-JSON-line/session scorecard & mutation changelog
 ```
 
+Companion deterministic MCP server (`data/shared/mcp/wow-mcp.py`, registered in `data/shared/mcp/servers.json` as `"wow"`):
+- **`wow_init` / `wow_plan_dag` / `wow_next_wave`:** Owns `/tmp/wow-<sid8>-<goal>/` creation, structural turn/time estimation from `wow-baselines.md`, cycle & disjoint `write_scope` validation, oversize (`>15t / >240s`) split warnings, topological parallel wave scheduling (`K=4` read-only / `K=2` heavy), and buffered critical-path E2E forecasts.
+- **`wow_wave_start` / `wow_wave_done` / `wow_log_signal`:** Renders canonical `agent_dispatch` prompts and `/tmp` packet paths, measures Manager-owned wall-clock durations (zero subagent `date +%s` calls), tracks partial-wave async arrivals (`KEEP_WAITING` vs `WAVE_COMPLETE`), checks disk packet line caps (`CHS`) & extracts `SKILL_FEEDBACK`, computes all 6 metrics + `control_actions`, and generates exact `todos_payload` JSON.
+- **`wow_retro_report` / `wow_closeout`:** Computes counterfactual minimum-wave DAG replay, multi-container timestamp overlap, prior-mutation regression warnings, survivorship-free damped (`0.7*old + 0.3*obs`) baseline updates, 24-file hard line-cap enforcement, and atomic `wow-run-history.jsonl` closeout.
+- **LLM vs MCP Boundary:** Skill markdown files contain **only qualitative judgment** (triage, tier/persona choice, architecture, decomposition boundaries, domain execution, semantic peer conflict detection, red-teaming, root-cause/pivot diagnosis, and authoring sharper rules).
+
 ---
 
-## 3. End-to-End Operating Lifecycle
+## 4. End-to-End Operating Lifecycle
 
 ### Aggressive Auto-Trigger + Cheap Gate 0 Fast-Exit
 `SKILL.md` instructs the agent to load `way-of-work` on **any potentially non-trivial goal across any domain**—activating and taking its 10-second **Gate 0 Fast-Exit** (~450 tokens) is strictly preferred over skipping it because complexity was underestimated.
@@ -68,8 +109,8 @@ flowchart TD
     REQ["User Goal (Any Domain)"] --> G0{"Gate 0: Structural Triage"}
     G0 -- "Trivial (All 4 Checks = No)" --> DIRECT["Fast-Exit: Solve Directly (0 Subagents, 0 /tmp Files)"]
     G0 -- "Non-Trivial" --> P1["Playbook 01: Right-Size Tier (T1 / T2 / T3) & Run Parallel Scouts"]
-    P1 --> P2["Playbook 02: Init /tmp/wow-<sid8>-<goal>/ Bus, Forecast E2E, Build Parallel DAG"]
-    P2 --> P3["Playbook 03: Arm Wave Timer & Batch Parallel Crush `agent` Calls"]
+    P1 --> P2["Playbook 02: `wow_init` + Rolling-Horizon Micro-DAG (`wow_plan_dag`)"]
+    P2 --> P3["Playbook 03: `wow_wave_start` + Timer + Parallel `agent_dispatch`"]
     P3 --> DONE_W{"Wave Returned"}
     DONE_W -- "Stall / BLOCKED / 2x Fail" --> P5["Playbook 05: Solver or Pivot -> Drain Independent DAG -> Single-Ask / Auto-Resume"]
     P5 --> P3
@@ -88,7 +129,7 @@ The 14 personas are **composable roles, not mandatory headcount**:
 
 ---
 
-## 4. Out-of-Band Peer Context Bus (`/tmp/wow-<sid8>-<goal-slug>/`)
+## 5. Out-of-Band Peer Context Bus (`/tmp/wow-<sid8>-<goal-slug>/`)
 
 To keep the Manager's context window near **$O(1)$ per wave** (~70 tokens per node) while giving peers lossless technical detail, subagents never pass heavy technical findings through Manager chat:
 
@@ -126,7 +167,7 @@ flowchart LR
 
 ---
 
-## 5. Smart Estimation & Two-Level Control Metrics
+## 6. Smart Estimation & Nine Control Metrics
 
 ### Pre-Flight Estimation & Dual Circuit Breakers
 - **Outer Timer (`timer` MCP):** `wow-plan-flow-estimator` computes wave timers from real artifact sizes (`wc -l`), check costs, `wow-baselines.md` turn speed, and parallel contention (`1 + alpha*(K-1)`), capping `K<=2` on memory/build-heavy waves in 16 GB containers and rejecting any node `>20` turns or `>480s` solo work (`SPLIT_REQUIRED`) *before* dispatch.
@@ -144,10 +185,13 @@ Locked in `ledger.md` before Wave 1 (`est_wall_s`, `est_waves`, `est_runs`, `ris
 | **`ECE`** *(Wave Timer Ratio)* | Delivery Time & Flow | `0.50 – 1.30` | `>1.4` uniform across healthy siblings -> shared host GPU contention (scale timers, drop `K`); lone outlier ceiling -> trip Phase 05 pivot. |
 | **`CDO`** *(Coord. Overhead)* | Anti-Bureaucracy | `<=0.35` (`0.45` T3) | Above cap while `FTR == 1.0` -> skip optional `1->1` syncs & merge trivial single-owner steps. |
 | **`CHS`** *(Context Hygiene)* | Context Efficiency | **`100%`** | `<100%` -> `scrum-master` prunes bloated packet before downstream reads; tighten brief cap. |
+| **`W0S`** *(Wave-0 Start-Small)* | Rolling-Horizon Discipline | **`1`** | `0` (initial DAG `>3` nodes or non-recon/>90s Wave 0) -> trim speculative waves; run `<=90s` Wave-0 probe first. |
+| **`MSS`** *(Micro-Scope Score)* | Brutal Scoping (`<=180s`/`<=12t`) | `>= 80%` | `<80%` -> `ENFORCE_MICRO_SCOPING_SPLIT_UNDER_180S` on remaining nodes. |
+| **`FFV`** *(Fail-Fast Velocity)* | Rapid Pivot on Stalls | `<= 120s` | `>180s` median time-to-fail -> `SLOW_FAILURE_LEAK`: tighten check-in timers (`60–90s`) & turn caps. |
 
 ---
 
-## 6. Unblocking, Drain-Before-Ask & Auto-Resume (Playbook 05)
+## 7. Unblocking, Drain-Before-Ask & Auto-Resume (Playbook 05)
 
 When an approach stalls, the Manager never says *"try harder on the same path"*:
 1. **Fresh-Context Recovery:** Point `wow-fix-blocker-solver` (for concrete errors/edit-hook blocks) or `wow-fix-pivot-strategist` (for timeouts/dead-end directions) directly at the stalled node's `/tmp` packet.
@@ -156,7 +200,7 @@ When an approach stalls, the Manager never says *"try harder on the same path"*:
 
 ---
 
-## 7. Recursive Self-Improvement & Multi-Container Safety
+## 8. Recursive Self-Improvement & Multi-Container Safety
 
 ### How the Skill Suite Improves Session Over Session
 1. **Distributed `SKILL_FEEDBACK`:** Every subagent reports flaws in its own persona card, brief, or estimate at the bottom of its `/tmp` handoff packet.
@@ -168,7 +212,7 @@ When an approach stalls, the Manager never says *"try harder on the same path"*:
 
 ### Concurrent Bantha Container Safety
 - **100% isolated mid-run state:** Concurrent Bantha containers run in separate project directories (separate `.crush/` DB & timers) and separate container-private `/tmp/wow-<sid8>-<goal>/` buses—**zero** writes to the shared skill folder occur mid-run.
-- **Single end-of-session closeout write:** `wow-run-history.jsonl` uses single-line POSIX `>>` (`O_APPEND`, atomic under 4 KB) stamped with `"container"` (`$HOSTNAME`), `ts_start`, and `ts_end`; `.md` refinements perform a fresh `view` immediately before targeted `edit`.
+- **Single end-of-session closeout write:** `wow_closeout` enforces all 24 file line caps, applies damped updates to `wow-baselines.md`, and appends 1 record to `wow-run-history.jsonl` stamped with `"container"`, `ts_start`, and `ts_end`; `.md` refinements perform a fresh `view` immediately before targeted `edit`.
 
 ### Inspecting Learnings as a Human
 - View recent session telemetry & mutations: `tail -n 20 data/shared/skills/way-of-work/calibration/wow-run-history.jsonl`

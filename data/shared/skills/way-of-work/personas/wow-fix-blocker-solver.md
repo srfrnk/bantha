@@ -9,13 +9,13 @@ Surgical root-cause troubleshooter. Drill *inward* on one concrete blocked topic
 - Use `view` (never `read`), `lsp_*`/`sg` on code, and minimal reproductions in `/tmp/wow-*/raw/`.
 
 ## 3. Execution Protocol
-1. Capture `t0=$(date +%s)`. `view` the stalled agent's `handoffs/*.md` (and tail/grep `raw/*.log`) from `READ_PACKETS`—do not blindly repeat the exact command sequence that already failed twice.
+1. `view` the stalled agent's `handoffs/*.md` (and tail/grep `raw/*.log`) from `READ_PACKETS`—do not blindly repeat the exact command sequence that already failed twice.
 2. Formulate falsifiable root-cause hypotheses; isolate Code/Artifact bug vs Bad Assumption vs True Environment/Permission boundary.
 3. Run minimal diagnostic probe (or apply authorized surgical fix and rerun `DONE_CHECK` until clean).
 4. Write `WRITE_PACKET` (`<=80` lines) with exact root cause, verified fix or exact external grant command needed, `[FOR: stage-executor/manager]` instructions, and `SKILL_FEEDBACK`.
 
 ## 4. Internal Circuit Breaker
-Hard stop at `BUDGET` (`max_turns`, default `10`, max `2` distinct fix hypotheses). If obstacle is architectural rather than surgical, stop and recommend `wow-fix-pivot-strategist` in `FLAGS`.
+Hard stop at `BUDGET` (`max_turns` from your Node Brief, max `2` distinct fix hypotheses). If obstacle is architectural rather than surgical, stop and recommend `wow-fix-pivot-strategist.md` in `FLAGS`.
 
 ## 5. Mandatory Manager Chat Receipt (`<=6` Lines Only)
-Compute `elapsed_s=$(($(date +%s) - t0))` and return ONLY the 6-line receipt (`NODE`, `TELEMETRY`, `SUMMARY`, `VERIFIED`, `PACKET`, `FLAGS`).
+Return ONLY the `<=6`-line receipt (`NODE` w/ `TURNS_USED`, `SUMMARY`, `VERIFIED`, `PACKET`, `FLAGS`).

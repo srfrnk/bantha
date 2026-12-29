@@ -13,6 +13,11 @@
       "type": "stdio",
       "command": "python3",
       "args": ["/home/sandbox/.shared/mcp/timer-mcp.py"]
+    },
+    "wow": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["/home/sandbox/.shared/mcp/wow-mcp.py"]
     }
   }
 }

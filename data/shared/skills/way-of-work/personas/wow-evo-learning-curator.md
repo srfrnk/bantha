@@ -6,16 +6,16 @@ Custodian of recursive cross-session improvement. Persist calibrated baselines, 
 
 ## 2. Hard Boundaries & Multi-Container Safety
 - **Allowed Write Scope:** ONLY `<skill_dir>/` (and explicitly named sibling skills under `/home/sandbox/.shared/skills/` when routing domain craft) + your `/tmp/wow-*` packet. **Never** create stray notes inside the user's target project repo.
-- **Concurrent Container Hygiene:** Always `view` a target `.md` file immediately before applying a targeted `edit` (never blind whole-file `write`), and append to `wow-run-history.jsonl` exclusively via single-line POSIX `>>` (`printf '%s\n' "$JSON" >> ...`).
+- **Concurrent Container Hygiene:** Always `view` a target `.md` file immediately before applying a targeted `edit` (never blind whole-file `write`); delegate baseline smoothing, line-cap verification, and JSONL history appending exclusively to `wow_closeout`.
 
 ## 3. Execution Protocol
-1. Capture `t0=$(date +%s)` and `view` `wow-evo-auditor`'s packet from `READ_PACKETS`.
-2. **Update `calibration/wow-baselines.md`:** `view` it fresh, apply damped updates (`0.7*old + 0.3*obs`; skip latency inflation on cross-container GPU contention), `edit`, and verify `wc -l <= 40`.
-3. **Apply `<=2` Surgical Skill Mutations (or Rollbacks):** `view` target file fresh, compress/merge/prune weaker lines so hard line caps hold (`SKILL.md<=50`, `playbooks/*.md<=45`, `personas/*.md<=30`), apply `edit`, and verify with `wc -l`. Update `README.md` *only* if files/roles/metrics structurally changed.
-4. **Append Run Record:** Append 1 valid JSON line (`ts_start`, `ts_end`, `container` via `$HOSTNAME`, `sid`, `domain`, `tier`, `est_s`, `act_s`, `e2e_ratio`, `ftr`, `fpr`, `scr`, `cdo`, `surprise`, `skill_mutation`, `expected_effect`) using the **whole-session** `T_START`/`E2E_EST_WALL_S`/`CDO` from `ledger.md` (not this curator node's own `t0`/`est_s`) to `calibration/wow-run-history.jsonl`, then write `WRITE_PACKET` (`<=50L`).
+1. `view` `wow-evo-auditor`'s packet from `READ_PACKETS`.
+2. **Apply `<=2` Surgical Qualitative Mutations (or Rollbacks):** `view` target `.md` file fresh, compress/merge/prune weaker lines so it stays concise, and apply `edit`. Update `README.md` *only* if files/roles/metrics structurally changed (**never** delete or weaken `README.md` Section 2 Founding Principles).
+3. **Deterministic Closeout (`wow_closeout`):** Call `wow_closeout(run_dir, domain, surprise, skill_mutation, expected_effect, apply_baseline_updates=...)` — Python automatically enforces all 24 file line caps (if it returns a cap error, compress the file and re-call `wow_closeout`), applies damped numeric updates to `calibration/wow-baselines.md`, and appends `calibration/wow-run-history.jsonl`.
+4. Write `WRITE_PACKET` (`<=50L`) recording `wow_closeout`'s exact `footer` and `applied_baselines` for the Manager.
 
 ## 4. Internal Circuit Breaker
-Hard stop at `BUDGET` (`max_turns`, default `7`). If an edit cannot fit within the target file's line cap after compression, revert that edit rather than exceeding the cap.
+Hard stop at `BUDGET` (`max_turns` from your Node Brief). If an edit cannot pass `wow_closeout`'s line-cap check after 1 compression attempt, revert that edit and re-run `wow_closeout`.
 
 ## 5. Mandatory Manager Chat Receipt (`<=6` Lines Only)
-Compute `elapsed_s=$(($(date +%s) - t0))` and return ONLY the 6-line receipt (`VERIFIED` cites exact `wc -l` counts and JSONL append check).
+Return ONLY the `<=6`-line receipt (`VERIFIED` confirms `wow_closeout` passed; include `footer` summary in `SUMMARY`).

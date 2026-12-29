@@ -1,31 +1,29 @@
 <!-- way-of-work skill set | kind: manager playbook (phase 06) | human docs: ../README.md -->
 # Phase 06: Control Metrics, Audit & Recursive Skill Evolution (<=45 Lines)
 
-## 1. Six Live Wave Control Metrics (`Metric -> Out-of-Band Threshold -> Mid-Run Action`)
-| Metric | Formula (`ledger.md`) | Healthy | Automatic Mid-Run Manager Intervention |
-| :--- | :--- | :--- | :--- |
-| **`FTR`** | `Attempt-1 verified passes / completed nodes` | `>=0.80` | `<0.75` or 2 `PARTIAL`/`BLOCKED` -> shrink remaining node scopes 2x & scout unmapped inputs. |
-| **`FPR`** | `Executor PASS claims caught failing/unverified` | `0` | `>0` -> Trust Downgrade: forbid self-certified waves; require `stage-verifier` + `peer-critic`. |
-| **`SCR`** | `Cross-agent conflicts, scope bleeds, hook blocks` | `0` | `>=1` -> freeze fan-out until `scrum-master` pins shared contract in `sync/<wave>-scrum.md`. |
-| **`ECE`** | `actual_wave_s / est_wave_timer_s` | `0.5-1.3` | `>1.4` uniform -> scale timers & drop `K`; lone node ceiling -> trip `wow-05` pivot immediately. |
-| **`CDO`** | `(plan+est+scrum+critic+fix+evo runs)/total_runs` | `<=0.35` (`0.45` T3) | Above cap while `FTR==1.0` -> skip optional `1->1` syncs & merge trivial single-owner steps. |
-| **`CHS`** | `% receipts<=6L & packets<=80L (0 chat dumps)` | `100%` | `<100%` -> `scrum-master` prunes bloated packet before downstream reads; tighten brief cap. |
+## 1. Mid-Run `control_actions` (Computed Automatically by `wow_next_wave` / `wow_wave_done`)
+Honor every `control_actions` code returned by `wow` MCP:
+- `START_SMALL_VIOLATION_TRIM_TO_WAVE0_RECON` (`W0S == 0`): Trim speculative downstream waves; run Wave-0 read-only micro-analysis (`<=90s`, `<=6` turns) first.
+- `ENFORCE_MICRO_SCOPING_SPLIT_UNDER_180S` (`MSS < 80%`): Nodes exceeded `180s` / `12` turns—slice remaining nodes into narrower 1-file/1-question micro-stages.
+- `SLOW_FAILURE_LEAK_TIGHTEN_TIMERS_AND_SCOPE` (`FFV > 180s`): Failed/partial nodes ground too long before tripping—tighten wave timers (`60–90s`) and turn caps.
+- `SHRINK_REMAINING_SCOPES_2X` (`FTR < 0.75`): Split remaining pending nodes into narrower 1-artifact steps via `wow_plan_dag` & scout unmapped inputs.
+- `TRUST_DOWNGRADE_REQUIRE_VERIFIER_AND_CRITIC` (`FPR > 0`): Forbid self-certified waves; add `wow-qa-stage-verifier.md` + `wow-qa-peer-critic.md`.
+- `PIN_SHARED_CONTRACT_VIA_SCRUM_MASTER` (`SCR >= 1`): Run `wow-exec-scrum-master.md` to pin shared types/units/schemas before downstream fan-out.
+- `SCALE_TIMERS_BY_ECE` (`ECE > 1.4`): `wow` MCP auto-scales timers; lower `max_parallel_k` if host GPU contention persists.
+- `REDUCE_COORDINATION_CEREMONY` (`CDO` over cap while `FTR == 1.0`): Skip optional `1->1` syncs & merge trivial single-owner steps.
+- `PRUNE_OVERSIZED_PACKETS` (`CHS < 100%`): Have `scrum-master` prune `>80L` packets before downstream waves read them.
 
-## 2. End-to-End (E2E) Forecast vs Actuals & Closeout Trigger
-At task completion (`t_end=$(date +%s)`), compute `actual_e2e_s = t_end - t_start`, `E2E_TIME_RATIO = actual_e2e_s / est_wall_s`, `E2E_WAVE_DRIFT = actual_waves - est_waves`, `E2E_REWORK_SHARE = fix_or_redo_runs / total_runs`, and `E2E_HYPOTHESIS_HIT` (`HIT` vs `MISSED: <surprise>`).
-- **Closeout Trigger:** Run `wow-evo-auditor.md` -> `wow-evo-learning-curator.md` at the end of every T2/T3 session, and any T1 session where `E2E_TIME_RATIO` missed `[0.75, 1.35]`, `FTR < 1.0`, `FPR > 0`, `SCR > 0`, `USER_SIGNALS != none`, or non-empty `SKILL_FEEDBACK` appeared. (This is the **only** write to `<skill_dir>/`.)
-- **Recalibration Guard (Survivorship-Free):** Calibrate `sec_per_turn` from healthy completed nodes whenever `wow-run-history.jsonl` is nonempty; update `tier*_e2e_buffer` across normal wave drift, skipping only external/user pause time or multi-container GPU contention spikes.
+## 2. Deterministic Retro Package (`wow_retro_report`) & Closeout Flow
+When `wow_next_wave` reports `all_done == true`, call `wow_retro_report(run_dir)` — Python deterministically computes E2E ratio, all 9 metrics, **counterfactual minimum-wave DAG vs executed waves**, multi-container overlap, prior-mutation regression flags, survivorship-free damped baseline candidates, `positive_outlier_nodes`, `skill_feedback`, `user_signals`, and `closeout_required`.
+- If `closeout_required == true`: dispatch `wow-evo-auditor.md` -> `wow-evo-learning-curator.md`.
+- If `closeout_required == false` (clean T1 run): Manager calls `wow_closeout(run_dir, domain=..., surprise="none", skill_mutation="none", expected_effect="baseline")` directly, passes `todos_payload` to `todos`, and appends `footer` to the user report.
 
-## 3. Core Retrospective Values (What `wow-evo-auditor.md` Examines)
-1. **Counterfactual Critical-Path Replay:** Compare executed waves vs minimum-wave DAG given true dependencies—catch missed parallelism & extra syncs automatically.
-2. **User Signals as P0 (`USER_SIGNALS`):** Treat any mid-run user correction, confusion, or `"why did you..."` question as a top-priority blind spot so the user never corrects twice.
-3. **Shift-Left & Structure Over Exhortation:** Fix the earliest upstream brief/template/table row that allowed a defect rather than downstream `"remember to..."` prose; recommend a script/hook when deterministic code beats prompt text.
-4. **Subtraction (*Via Negativa*) & Zero Redundant Discovery:** Delete waves, syncs, or rules that cost turns without catching defects, and eliminate `>=2` agents redundantly probing the same runtime/repo fact.
-5. **Mine Positive Outliers (`ECE < 0.5` with `PASS`):** Capture winning shortcuts and native tool tactics from fast, clean runs—not only failures.
+## 3. Core Retrospective Judgment Values (What `wow-evo-auditor.md` Critiques)
+1. **Start-Small, Micro-Scope & Fail-Fast Discipline (`W0S`, `MSS`, `FFV`):** Critique any upfront over-planning (`W0S == 0`), bloated `>180s`/`>12`-turn nodes (`MSS < 80%`), or slow `>120s` stalls (`FFV`) alongside `extra_waves_over_min` & `e2e_ratio`.
+2. **User Signals as P0 (`user_signals`):** Turn any mid-run user correction or `"why did you..."` question into an upstream fix so the user never corrects twice.
+3. **Shift-Left & Structure Over Exhortation:** Patch the earliest upstream brief/table/MCP usage gap rather than adding `"remember to..."` prose; recommend a deterministic MCP/hook check when code beats prompts.
+4. **Subtraction (*Via Negativa*), Zero Redundant Discovery & Positive Outliers:** Delete non-value ceremony, eliminate `>=2` agents probing the same runtime fact, and capture winning shortcuts from `positive_outlier_nodes`.
 
-## 4. Five Evolutionary Anti-Bloat & Hill-Climbing Laws
-1. **Hard Line-Cap Conservation (`wc -l` verified):** `SKILL.md<=50`, `playbooks/*.md<=45`, `personas/*.md<=30`, `wow-baselines.md<=40`. Compress, generalize, or prune weaker lines to add new ones—sharpen, never bloat.
-2. **Domain-Generality Routing:** Orchestration/persona/estimation fixes -> `way-of-work/`; reusable domain craft -> sibling skills (e.g., `coding-lessons`, `verify-loop`); zero repo-specific leaks. Update `README.md` only if files/roles/metrics structurally change.
-3. **Damped Priors (`n=1` Guard):** Smooth numeric `wow-baselines.md` updates via `0.7 * old + 0.3 * obs` (skip latency inflation on overlapping container runs).
-4. **Hypothesis Changelog & Rollback:** Append 1 JSON line via `>>` to `calibration/wow-run-history.jsonl` (`ts_start`, `ts_end`, `container`, `sid`, `domain`, `tier`, `est_s`, `act_s`, `e2e_ratio`, `ftr`, `fpr`, `scr`, `cdo`, `surprise`, `skill_mutation`, `expected_effect`). Revert mutations that hurt metrics across `>=2` subsequent runs.
-5. **3-Line Final Report Footer:** End user report with `E2E Forecast vs Actual`, `6-Metric Summary`, and `Skill Evolution Persisted`.
+## 4. Safe Evolution Laws (`wow_closeout` Enforces Caps, Baselines & History)
+1. **Domain-Generality Routing:** Orchestration/persona/estimation fixes -> `way-of-work/`; reusable domain craft -> sibling skills (`coding-lessons`, `verify-loop`); zero repo-specific leaks. Update `README.md` only if files/roles/metrics structurally change.
+2. **Sharpen Within Hard Caps (`wow_closeout` Enforced):** Compress/merge/prune weaker lines so `SKILL.md<=50`, `playbooks/*.md<=45`, `personas/*.md<=30`, `wow-baselines.md<=40`—`wow_closeout` deterministically rejects over-cap files, applies damped baseline updates, appends `wow-run-history.jsonl`, and returns the final `todos_payload` + 3-line `footer`.

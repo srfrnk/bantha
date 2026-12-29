@@ -1,13 +1,12 @@
 <!-- way-of-work skill set | kind: manager playbook (phase 04) | human docs: ../README.md -->
 # Phase 04: Scrum Standup, Seam Integration & Domain Verification (<=45 Lines)
 
-## 1. Scrum Convergence (`wow-exec-scrum-master.md`)
-Run after any wave with `>=2` parallel agents, before `wow-exec-integrator.md`, or whenever any receipt reports `FLAGS != none`:
-- `wow-exec-scrum-master.md` reads wave `handoffs/*.md` + `ledger.md`, reconciles `[FOR: ...]` peer contracts, flags **parallel assumption conflicts** (`SCR`), prunes any `>80`-line packet (`CHS`), updates the 6 live wave metrics + recalibrates next-wave timers via `ECE`, rolls up `SKILL_FEEDBACK`, writes `/tmp/wow-<run_id>/sync/<wave>-scrum.md` (`<=60` lines), and returns an `<=8`-line Standup Pulse to Manager chat.
-- Downstream waves receive `READ_PACKETS: /tmp/wow-<run_id>/sync/<wave>-scrum.md` (turning `N x M` reads into `1`).
+## 1. Scrum Convergence (`wow-exec-scrum-master.md` — Semantic Alignment Only)
+Run after any `>=2`-agent parallel wave feeding downstream nodes, before `wow-exec-integrator.md`, or whenever a receipt reports `FLAGS != none`:
+- `wow-exec-scrum-master.md` reads wave `handoffs/*.md` + `ledger.md`, reconciles `[FOR: ...]` peer contracts, hunts for **parallel assumption clashes** (reporting conflict count in `FLAGS` so `wow_wave_done` logs `scr_conflicts`), prunes any `>80`-line packet, and writes `/tmp/wow-<run_id>/sync/<node_id>-scrum.md` (`<=60` lines). (`wow` MCP owns all metric/timer math—Scrum Master never computes metrics or timers.)
 
 ## 2. Deliverable Fan-In (`wow-exec-integrator.md`)
-Whenever `>=2` parallel `wow-exec-stage-executor.md` branches feed a shared artifact or cross-module boundary, dispatch `wow-exec-integrator.md` with `sync/<wave>-scrum.md` to wire interfaces, unify document voice/terminology, or consolidate data outputs before final verification.
+Whenever `>=2` parallel `wow-exec-stage-executor.md` branches feed a shared artifact or cross-module boundary, dispatch `wow-exec-integrator.md` depending on the `sync/<node_id>-scrum.md` node to wire interfaces, unify document voice/terminology, or consolidate data outputs before final verification.
 
 ## 3. Independent Verification Gate (`wow-qa-stage-verifier.md` + `wow-qa-peer-critic.md`)
 Never unlock dependent waves or claim task completion on unverified assertions. On T2/T3 (or any critical mutation, or if `FPR > 0`), dispatch `wow-qa-stage-verifier.md` separate from the executor. On T3, also run `wow-qa-peer-critic.md` to challenge semantic edge cases and hidden assumptions.
