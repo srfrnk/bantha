@@ -1,6 +1,6 @@
 ---
 name: verify-loop
-description: "A deterministic feedback loop for validating code: diagnostics -> narrow tests -> broad tests -> git diff audit. Use after every code modification before claiming completion or committing, AND whenever you are about to claim code compiles, passes tests, or matches its spec - including reviewing code you did not write. Never report 'no errors' without running it."
+description: "A deterministic feedback loop for validating code: diagnostics -> narrow tests -> broad tests -> git diff audit, including edit-hook recovery. Use after every code modification before claiming completion or committing, AND whenever you are about to claim code compiles, passes tests, or matches its spec - including reviewing code you did not write. Never report 'no errors' without running it."
 version: 1.0.0
 user-invocable: true
 platforms: [linux, macos, windows]
@@ -26,7 +26,7 @@ Immediately check touched files for compiler and type errors:
 - **Go**: `go vet ./...` or `go build -o /dev/null ./...`
 - **Rust**: `cargo check`
 
-*Gate: If any diagnostic or compile error exists, fix it immediately before proceeding to tests.*
+*Gate: If any diagnostic or compile error exists, fix it immediately before proceeding to tests. If an edit is rejected by a verification hook, follow the `edit-hook-recovery` skill: fix every reported issue, rerun diagnostics until clear, then resume the original edit. Never bypass or suppress the hook or declare a hard blocker before exhausting allowed fixes.*
 
 ### Stage 2: Targeted Unit Test
 Run the specific test covering the touched module:

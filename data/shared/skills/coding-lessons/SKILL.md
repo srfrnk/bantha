@@ -104,3 +104,7 @@ Before claiming any code change is done:
    before finishing to verify no stray or unrelated files are staged.
 7. Real end-to-end run through the actual deployment path before "complete"
    (per the repo's Mandatory Completion Invariant).
+
+## 10. Edit-hook recovery and completion honesty
+
+When an edit is rejected by a verification hook, fix every reported diagnostic before retrying. Do not treat the first rejection as a hard blocker. Separate code issues from missing runtime or verification tools, and report exact commands and output for any remaining blocker.
