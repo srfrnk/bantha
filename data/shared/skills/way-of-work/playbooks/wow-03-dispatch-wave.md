@@ -1,11 +1,12 @@
 <!-- way-of-work skill set | kind: manager playbook (phase 03) | human docs: ../README.md -->
 # Phase 03: Crush Wave Dispatch, Timers & Peer Bus Wire Formats (<=45 Lines)
 
-## 1. Crush Wave Execution Checklist
-1. **Sync `todos` immediately:** Call `todos` (`{"todos": [...]}`) marking finished wave `completed` and current wave `in_progress` (keep exactly 1 item `in_progress` so `crush-todos-guard.py` and the 8-call `crush-todo-nudge-hook.py` stay clean).
-2. **Arm wave timer:** `set_timer(name="wow-<wave>", interval_seconds=<wave_timer_s>, repeat=false, message="Wave <wave> timer elapsed: check ECE contention vs stall per wow-05")`.
-3. **Batch parallel `agent` calls in ONE turn:** Emit every ready node in the wave (up to `max_parallel_k`) as concurrent `agent` tool calls in the same assistant turn. Pass file pointers—never paste upstream packet contents into Manager prompts!
-4. **Close wave:** Call `cancel_timer(name="wow-<wave>")`, read ONLY the `<=6`-line chat receipts (do not `view` `handoffs/*.md` unless debugging an escalation), trigger `wow-exec-scrum-master` if `>=2` nodes ran or `FLAGS != none`, and update `ledger.md` + `todos`.
+## 1. Crush Wave Execution Checklist (Async `agent_dispatch` + Ruthless Delegation)
+1. **Sync `todos` immediately (Task-Specific Status + Front-Loaded Human Times):** Call `todos` (`{"todos": [...]}`) with **task-specific titles** (no internal IDs or vague labels) and front-loaded human durations (`1h 5m`, `2m 30s`, `45s`) in **both `content` and `active_form`** so right-truncation never hides them: completed `[OK|PARTIAL|BLOCKED <act> | est <est>] <title>`, active/pending `[est ~<est>] <title>` (1 `in_progress` item; include global `E2E ~<time>`).
+2. **Arm short wave timer:** `set_timer(name="wow-<wave>", interval_seconds=<60-120 recon/plan/qa, 120-240 exec; NEVER 600>, repeat=false, message="Wave <wave> check-in: probe/extend or pivot per wow-05")`.
+3. **Batch parallel `agent_dispatch` calls in ONE turn (with write access for `/tmp`):** Ensure `/tmp/wow-<run_id>/{handoffs,sync,raw}` + `ledger.md` exist first, then emit every ready node via `agent_dispatch` with **write access enabled** (so read-only roles can still write `WRITE_PACKET` under `/tmp/wow-<run_id>/`, while `ALLOWED_SCOPE` forbids touching project files). Use the exact literal template below—never freehand prose.
+4. **END YOUR TURN IMMEDIATELY:** Output ONLY `"Waiting on <task-specific topic>."` (no internal wave IDs like `W2`) and stop—do **NOT** debate status phrasing, inspect repo files, run `git diff`, probe tools, or manually synthesize reports while waiting; each `agent_dispatch` report wakes your next turn automatically.
+5. **Close wave on wakeup:** Call `cancel_timer(name="wow-<wave>")`, read ONLY `<=6`-line receipts, dispatch `wow-exec-scrum-master.md` (write access for `/tmp/wow-<run_id>/`) to reconcile `>=2`-agent waves, and update `ledger.md` + `todos`.
 
 ## 2. Literal Manager -> Subagent Dispatch Prompt (`<=12` Lines)
 ```text

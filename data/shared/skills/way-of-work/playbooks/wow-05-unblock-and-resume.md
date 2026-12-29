@@ -1,9 +1,11 @@
 <!-- way-of-work skill set | kind: manager playbook (phase 05) | human docs: ../README.md -->
 # Phase 05: Circuit Breakers, Unblocking Ladder & Auto-Resume (<=45 Lines)
 
-## 1. Distinguish Contention vs True Stall (Calibrated Circuit Breaker)
-- **Systemic Contention (`ECE > 1.4` uniformly across healthy parallel siblings):** Shared host GPU/CPU queue is busy (e.g., concurrent Bantha container). Do **not** false-pivot—scale remaining wave timers by `ECE` and lower wave concurrency `K` (e.g., `3 -> 2` or `1`).
-- **True Node Stall / Wrong Direction:** Lone outlier hitting timer/turn ceiling, `OUTCOME: BLOCKED`, or 2 failed verification loops on the same root issue = **wrong approach or oversized node**. Cancel wave timer (`cancel_timer(name="wow-<wave>")`) and stop grinding on that path.
+## 1. Short-Timer Checkpoint: Probe, Extend, or Fail Fast
+- **Delegated Progress Check (`15–30s`):** When a short `60–240s` wave timer fires while a subagent is still running, do not guess or inspect files yourself—optionally dispatch a tiny `max_turns=3` (`15–30s` timer) `wow-exec-scrum-master.md` check on `/tmp/wow-<run_id>/` (or `job_output`) to verify forward progress and recommend `EXTEND` vs `PIVOT/STOP`.
+- **Healthy Progress or Systemic Contention (`ECE > 1.4` across healthy siblings):** If confirmed making clear progress (or host GPU queue is busy across concurrent containers), grant **one short `+60–120s` extension** via `set_timer` (and lower wave `K` if queue-bound).
+- **True Node Stall / Drift / Wrong Direction:** Lone outlier looping, over-scoped, `OUTCOME: BLOCKED`, or 2 failed checks on the same root issue = **fail fast**. Cancel timer (`cancel_timer(name="wow-<wave>")`), stop grinding, and pivot or spawn a narrower follow-up subagent.
+- **Mandatory `PARTIAL` Disposition (Never Drop Remainders):** Every `PARTIAL` node's unfinished slice MUST get one explicit action: (1) **Follow-up node** for *only* the unfinished remainder (pass the `PARTIAL` packet to avoid rework; add to `todos`), (2) **Recovery** via `wow-fix-blocker-solver.md` / `wow-fix-pivot-strategist.md`, or (3) **Explicit External Gap** logged in `ledger.md` and surfaced in the final report when impossible in the sandbox (never claim full completion).
 
 ## 2. Three-Rung Escalation Ladder (Via Peer Bus Pointers)
 1. **Rung 1 — Specialist Recovery (Fresh Context, Zero Manager Log Dumps):**

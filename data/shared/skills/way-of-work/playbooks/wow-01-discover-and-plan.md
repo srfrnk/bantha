@@ -30,3 +30,5 @@ Managers **never** `view` persona cards during normal runs—pass the card path 
 | **Fix** | `wow-fix-pivot-strategist.md` | Read + `/tmp` probe | Abandons timed-out/dead approach; proposes 2–3 orthogonal directions or splits. |
 | **Evo** | `wow-evo-auditor.md` | Read-only | Reviews E2E forecast vs actuals + 6 metrics + run history; proposes mutations. |
 | **Evo** | `wow-evo-learning-curator.md` | `<skill_dir>` write | Persists closeout baselines, `wow-run-history.jsonl`, & surgical skill edits. |
+
+**Mandatory Next Step:** Before your first `agent_dispatch`, `view` `<skill_dir>/playbooks/wow-02-build-dag.md` and `<skill_dir>/playbooks/wow-03-dispatch-wave.md` so the `/tmp` bus, `ledger.md`, timers, persona cards, and receipt caps are wired from Wave 1.

@@ -6,9 +6,10 @@ Updated once at session closeout by `wow-evo-learning-curator` using damped smoo
 ## Model & Concurrency Priors
 - `sec_per_turn_baseline`: `14.0` (calibrate toward observed median across healthy nodes)
 - `parallel_contention_alpha`: `0.25` -> `contention_factor(K) = 1.0 + 0.25 * (K - 1)`
-- `max_parallel_k_readonly`: `4` (scouts, researchers, critics, verifiers without heavy builds)
+- `max_parallel_k_readonly`: `uncapped` (batch all ready read-only nodes in 1 wave; throttle only if `ECE > 1.4`)
 - `max_parallel_k_heavy`: `2` (executors/verifiers running compilers, test suites, or large memory workloads in 16 GB container)
-- `oversize_node_ceiling`: `max_turns = 20` or `solo_est_s = 480` (any node above ceiling -> `SPLIT_REQUIRED` before dispatch)
+- `oversize_node_ceiling`: `max_turns = 15` or `solo_est_s = 240` (any node above ceiling -> `SPLIT_REQUIRED` before dispatch)
+- `short_checkin_timer_s`: `60–120` (recon/scout/plan/scrum/qa), `120–240` (exec/integrator); never arm blind `600s` timers—extend `+60–120s` only if healthy progress.
 
 ## End-to-End (E2E) Forecast Buffers
 `E2E_EST_WALL_S = round(sum_critical_path_wave_s * tier_e2e_buffer)`
@@ -33,3 +34,5 @@ Updated once at session closeout by `wow-evo-learning-curator` using damped smoo
 ## Active Validated Heuristics (Max 5 — Replace Weakest When Full)
 1. Always scout unconfirmed paths/interfaces before locking multi-wave write scopes (reduces `SCR` & `FTR` misses).
 2. Cap build/test-running parallel waves at `K<=2` in 16 GB containers to prevent OOM and GPU queue thrash.
+3. Never run project `view`/`git diff`/probes in Manager chat after `agent_dispatch`; end turn immediately for reactive wakeup.
+4. Prefer short 1–4 min fail-fast timers; grant `+60–120s` only on confirmed progress, else pivot or spawn narrower follow-up.

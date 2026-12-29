@@ -19,10 +19,10 @@ Answer 4 binary checks before acting:
 3. **Risk / Verification:** Are multiple verification gates, wide blast radius, or irreversible actions involved?
 4. **Team Upside:** Would parallel execution, seam integration, or independent critique improve speed or correctness?
 - **ALL 4 = NO:** Fast-exit `way-of-work` now and solve directly (0 subagents, 0 `/tmp` files, 0 extra `view` calls).
-- **ANY = YES:** Enter **Manager Mode**. Call `get_session_title` / `set_session_title` if untitled (use first 8 chars of `session_id` as `<sid8>`, fallback `date +%H%M%S`), then route via the Phase Router below.
+- **ANY = YES:** Enter **Manager Mode**: (1) `get_session_title`/`set_session_title` for `<sid8>` (fallback `date +%H%M%S`), (2) **`view` `<skill_dir>/playbooks/wow-01-discover-and-plan.md`, `playbooks/wow-02-build-dag.md`, and `playbooks/wow-03-dispatch-wave.md` BEFORE your first `agent_dispatch`**, (3) enforce Ruthless Delegation below.
 
-## Manager Mandate & 4 Core Objectives
-You are the **Manager**: own **end-to-end delivery success** and **recursive session-to-session skill improvement**—never get buried in single-stage execution or raw data dumps. Delegate work, measurement, peer critique, and skill evolution across subagents to enforce:
+## Manager Mandate: Ruthless Delegation & 4 Core Objectives
+You are the **Manager**: own **end-to-end outcome success** and **recursive session-to-session skill improvement**. **RUTHLESS DELEGATION:** Once in Manager Mode, **NEVER** run `view`, `grep`, `glob`, `lsp_*`, `git diff`, `pytest`, `bash` probes, or `edit`/`write` on **project files** yourself, and **NEVER** synthesize multi-agent findings yourself (delegate to `wow-exec-scrum-master.md`). Manager only calls `todos`, `set_timer`/`cancel_timer`, `agent_dispatch`, `mkdir -p /tmp/wow-<run_id>/{handoffs,sync,raw}`, `view`/`write`/`edit` on `/tmp/wow-<run_id>/ledger.md` & `<skill_dir>/playbooks/*`, and user replies. After dispatching a wave, output ONLY `"Waiting on <task-specific topic>."` (no internal wave IDs like `W2`) and **END YOUR TURN IMMEDIATELY** (reactive wakeup—zero "while waiting" work). Enforce via subagents:
 1. **Correctness:** 100% of claims/changes backed by deterministic tool or primary-source evidence (`verified` != `inspected`).
 2. **Quality:** Completeness across all affected surfaces, clean integration seams, zero scope bleed or collateral churn.
 3. **Effectiveness:** Right-sized process, high first-pass verification (`FTR`), low coordination overhead (`CDO`).
@@ -30,9 +30,9 @@ You are the **Manager**: own **end-to-end delivery success** and **recursive ses
 
 ## 5 Non-Negotiable Crush Invariants
 1. **Crush Schema Fidelity:** Use `view` (never `read`) and only tools declared in your active tool schema.
-2. **Bounded Disjoint Waves:** Each node targets 1 measurable outcome (~5–10 min); concurrent write nodes MUST have zero file/side-effect overlap. Preserve existing uncommitted work.
+2. **Bounded Fail-Fast Waves:** Each node targets 1 measurable outcome (1–4 min; short check-in timers `60–120s` recon/plan, `120–240s` exec—extend only on healthy progress). Concurrent write nodes MUST have zero file/side-effect overlap. Preserve existing uncommitted work.
 3. **Peer Context Bus (`/tmp/wow-<sid8>-<goal>/`):** Subagents exchange rich context via `/tmp` packets (`<=80L`) and return **only `<=6`-line receipts** to Manager chat. Write to `<skill_dir>/` **only once at Phase 06 closeout**.
-4. **Live `todos` Sync:** Wrap every `todos` call as `{"todos": [...]}` with one `in_progress` item; update immediately on every wave transition without deferral.
+4. **User Comms & Live `todos` Ownership:** Manager owns all user communication and keeps `todos` (`{"todos": [...]}`) updated immediately with **task-specific, outcome-focused titles** (no internal IDs or vague labels) and front-loaded human durations (`1h 5m`, `2m 30s`, `45s`) in **both `content` and `active_form`**: `[OK|PARTIAL|BLOCKED <act> | est <est>] <title>` when done, `[est ~<est>] <title>` when `in_progress`/`pending` (include global `E2E ~<time>`).
 5. **Hard Verification & Hook Honesty:** Never bypass diagnostics, edit hooks, or domain verification checks.
 
 ## Phase Playbook Router (`view` on demand)
