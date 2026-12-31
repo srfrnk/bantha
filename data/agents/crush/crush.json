@@ -345,9 +345,19 @@
         "matcher": "^todos$",
         "command": "/usr/local/bin/crush-todos-guard.py",
         "timeout": 5
+      },
+      {
+        "matcher": "^(todos|agent_send|agent_status|Completion)$",
+        "command": "python3 /home/sandbox/.shared/hooks/crush-wow-guard-hook.py",
+        "timeout": 5
       }
     ],
     "PostToolUse": [
+      {
+        "matcher": "^(bash|view|grep)$",
+        "command": "python3 /home/sandbox/.shared/hooks/crush-output-cap-hook.py",
+        "timeout": 5
+      },
       {
         "command": "python3 /home/sandbox/.shared/hooks/crush-title-hook.py",
         "timeout": 5
@@ -358,6 +368,18 @@
       },
       {
         "command": "python3 /home/sandbox/.shared/hooks/crush-todo-nudge-hook.py",
+        "timeout": 5
+      }
+    ],
+    "PreCompact": [
+      {
+        "command": "python3 /home/sandbox/.shared/hooks/crush-output-cap-hook.py --pre-compact",
+        "timeout": 5
+      }
+    ],
+    "PostCompact": [
+      {
+        "command": "python3 /home/sandbox/.shared/hooks/crush-output-cap-hook.py --post-compact",
         "timeout": 5
       }
     ],

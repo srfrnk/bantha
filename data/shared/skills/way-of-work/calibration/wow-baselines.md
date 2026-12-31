@@ -4,7 +4,7 @@
 Parsed automatically by `wow` MCP (`wow_init`, `wow_plan_dag`, `wow_retro_report`, `wow_closeout`) for all turn/time sizing, contention scaling, E2E buffering, and damped (`0.7*old + 0.3*obs`) closeout updates—agents never compute these formulas by hand.
 
 ## Model & Concurrency Priors
-- `sec_per_turn_baseline`: `17.95` (calibrate toward observed median across healthy nodes)
+- `sec_per_turn_baseline`: `30.02` (calibrate toward observed median across healthy nodes)
 - `parallel_contention_alpha`: `0.25` -> `contention_factor(K) = 1.0 + 0.25 * (K - 1)`
 - `max_parallel_k_readonly`: `3` (3 workers + 1 Manager fit `[ncx]` 6144 MiB RAM cache without eviction thrashing)
 - `max_parallel_k_heavy`: `2` (executors/verifiers running compilers, test suites, or large memory workloads in 16 GB container)
