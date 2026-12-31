@@ -4,9 +4,9 @@
 Parsed automatically by `wow` MCP (`wow_init`, `wow_plan_dag`, `wow_retro_report`, `wow_closeout`) for all turn/time sizing, contention scaling, E2E buffering, and damped (`0.7*old + 0.3*obs`) closeout updates—agents never compute these formulas by hand.
 
 ## Model & Concurrency Priors
-- `sec_per_turn_baseline`: `14.0` (calibrate toward observed median across healthy nodes)
+- `sec_per_turn_baseline`: `17.95` (calibrate toward observed median across healthy nodes)
 - `parallel_contention_alpha`: `0.25` -> `contention_factor(K) = 1.0 + 0.25 * (K - 1)`
-- `max_parallel_k_readonly`: `4` (matches Strata `parallel: 4` KV slots so 4 concurrent agents stay KV-hot without thrashing)
+- `max_parallel_k_readonly`: `3` (3 workers + 1 Manager fit `[ncx]` 6144 MiB RAM cache without eviction thrashing)
 - `max_parallel_k_heavy`: `2` (executors/verifiers running compilers, test suites, or large memory workloads in 16 GB container)
 - `oversize_node_ceiling`: `max_turns = 12` or `solo_est_s = 180` (any node above 12 turns / 3 min -> `SPLIT_REQUIRED` before dispatch)
 - `short_checkin_timer_s`: `60–90` (Wave 0 analysis/scout/scrum/qa), `120–180` (micro-exec/integrator); never arm blind `600s` timers—extend `+60–90s` only if healthy progress.
@@ -36,3 +36,4 @@ Parsed automatically by `wow` MCP (`wow_init`, `wow_plan_dag`, `wow_retro_report
 2. Cap build/test-running parallel waves at `K<=2` in 16 GB containers to prevent OOM and GPU queue thrash.
 3. Never run project `view`/`git diff`/probes in Manager chat after `agent_dispatch`; end turn immediately for reactive wakeup.
 4. Prefer short 1–3 min fail-fast timers (`60–180s`); grant `+60–90s` only on confirmed progress, else pivot or split narrower.
+5. Never reuse subagents across waves via `agent_send` (creates 180k+ KV threads); always dispatch fresh bounded nodes.
