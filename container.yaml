@@ -9,7 +9,7 @@ inference:
     strata:
       port: 8080
       health_path: "/health"
-      context_window: 131072  # triggers Crush auto-compact ~105k-120k (Strata engine stays 262144)
+      context_window: 221184  # ~85% of Strata 262144 (216k; leaves full 32k max_tokens headroom)
       max_tokens: 32768
       api_key: "none"
       expects_loaded: true

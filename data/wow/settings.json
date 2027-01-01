@@ -1,0 +1,13 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "defaultProvider": "default",
+  "defaultModel": "strata",
+  "extensions": [
+    "./extensions/wow-scrum.ts"
+  ],
+  "skills": [
+    "./skills/way-of-work/",
+    "/home/sandbox/.shared/skills"
+  ],
+  "lastChangelogVersion": "1.12.0"
+}
