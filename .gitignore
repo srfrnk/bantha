@@ -3,6 +3,8 @@
 /data/agents/hermes/**
 !/data/agents/hermes/.gitignore
 /data/agents/crush/crushrc
+/data/agents/crush/crush.json
+/data/agents/pi/
 gh_token
 
 /browser/
